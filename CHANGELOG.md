@@ -10,6 +10,11 @@ them. At release time, move those entries under a new `## [vX.Y.Z] - YYYY-MM-DD`
 
 ## [Unreleased]
 
+### Changed
+
+- `NodePool.spec.labelValue` must not be empty when set (`minLength: 1`). A node with an
+  empty nodepool label is unassigned, so such a pool could never match a node.
+
 ## [v0.1.9] - 2026-11-05
 
 ### Added
