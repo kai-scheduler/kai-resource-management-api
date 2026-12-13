@@ -6,9 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Record user-visible changes under `## [Unreleased]` as part of the pull request that makes
-them. At release time, move those entries under a new `## [vX.Y.Z] - YYYY-MM-DD` heading.
+them. The release workflow moves them under a new `## [vX.Y.Z] - YYYY-MM-DD` heading.
 
 ## [Unreleased]
+
+### Added
+
+- `GlobalConfig.prometheusRule` — create a PrometheusRule with recording rules for node pool,
+  project and department metrics, with labels for a Prometheus `ruleSelector`.
+
+### Changed
+
+- `NodePool.spec.labelValue` must not be empty when set (`minLength: 1`). A node with an
+  empty nodepool label is unassigned, so such a pool could never match a node.
 
 ## [v0.1.9] - 2026-11-05
 
