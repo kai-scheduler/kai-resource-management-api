@@ -18,10 +18,21 @@ type QueueResourcesConfig struct {
 
 // SystemResource defines resource limits and quotas
 type SystemResource struct {
+	// Amount the queue is guaranteed, in this resource's unit. It can
+	// always reclaim it from queues that borrowed it. -1 means
+	// unlimited. 0, the default, guarantees none.
 	// +optional
 	Deserved float64 `json:"deserved"`
+
+	// The queue's share of spare capacity above deserved, relative to
+	// its sibling queues: weights 2 and 1 split it two-to-one. 0, the
+	// default, means the queue never borrows.
 	// +optional
 	OverQuotaWeight float64 `json:"overQuotaWeight"`
+
+	// Most the queue may hold, in this resource's unit, however idle
+	// the cluster is. -1 means no limit. 0, the default, allows none,
+	// not even the deserved amount.
 	// +optional
 	Limit float64 `json:"limit"`
 }

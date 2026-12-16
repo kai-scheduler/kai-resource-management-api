@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -62,5 +63,34 @@ var _ = Describe("Queue minRuntime", func() {
 			Entry("rejects a negative duration", "-5m", false),
 			Entry("rejects words", "5 minutes", false),
 		)
+	}
+})
+
+var _ = Describe("Queue resource quota descriptions", func() {
+	for _, crd := range []string{
+		"../../config/crd/kai.resources_projects.yaml",
+		"../../config/crd/kai.resources_departments.yaml",
+	} {
+		It(filepath.Base(crd)+" describes every quota field", func() {
+			data, err := os.ReadFile(filepath.Clean(crd))
+			Expect(err).NotTo(HaveOccurred())
+
+			var def apiextensionsv1.CustomResourceDefinition
+			Expect(yaml.Unmarshal(data, &def)).To(Succeed())
+			Expect(def.Spec.Versions).To(HaveLen(1))
+
+			queue := def.Spec.Versions[0].Schema.OpenAPIV3Schema.Properties["spec"].Properties["queues"].Items.Schema
+			resources := queue.Properties["resources"].Properties
+			for _, resource := range []string{"gpu", "cpu", "memory"} {
+				Expect(resources).To(HaveKey(resource))
+				Expect(strings.TrimSpace(resources[resource].Description)).NotTo(BeEmpty(), resource)
+
+				fields := resources[resource].Properties
+				for _, name := range []string{"deserved", "overQuotaWeight", "limit"} {
+					Expect(fields).To(HaveKey(name), resource)
+					Expect(strings.TrimSpace(fields[name].Description)).NotTo(BeEmpty(), resource+"."+name)
+				}
+			}
+		})
 	}
 })
